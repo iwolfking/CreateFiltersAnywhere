@@ -9,6 +9,7 @@ import com.refinedmods.refinedstorage.api.storage.root.RootStorageImpl;
 import com.refinedmods.refinedstorage.common.support.resource.ItemResource;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import xyz.iwolfking.createfiltersanywhere.Config;
 import xyz.iwolfking.createfiltersanywhere.api.core.CFAFilterSelector;
 
 import java.util.ArrayList;
@@ -30,19 +31,22 @@ public class MixinExporterTransferStrategyImpl {
             Object resource,
             Operation<Object> original
     ) {
-        if(rootStorage instanceof RootStorageImpl rootStorageImpl && resource instanceof ItemResource filterResource && CFAFilterSelector.isSupportedFilterStack(filterResource.item())) {
-            Collection<ResourceAmount> resources = rootStorageImpl.getAll();
-            Collection<ResourceKey> returnedKeys = new ArrayList<>();
-            resources.forEach(resourceAmount -> {
-                if(resourceAmount.resource() instanceof ItemResource itemResource) {
-                    if(CFAFilterSelector.doFilterTest(itemResource.toItemStack(), filterResource.toItemStack())) {
-                        returnedKeys.add(itemResource);
+        if (Config.RS_COMPAT.get()) {
+            if(rootStorage instanceof RootStorageImpl rootStorageImpl && resource instanceof ItemResource filterResource && CFAFilterSelector.isSupportedFilterStack(filterResource.item())) {
+                Collection<ResourceAmount> resources = rootStorageImpl.getAll();
+                Collection<ResourceKey> returnedKeys = new ArrayList<>();
+                resources.forEach(resourceAmount -> {
+                    if(resourceAmount.resource() instanceof ItemResource itemResource) {
+                        if(CFAFilterSelector.doFilterTest(itemResource.toItemStack(), filterResource.toItemStack())) {
+                            returnedKeys.add(itemResource);
+                        }
                     }
-                }
-            });
+                });
 
-            return returnedKeys;
+                return returnedKeys;
+            }
         }
+
         return original.call(instance, rootStorage, resource);
     }
 }
