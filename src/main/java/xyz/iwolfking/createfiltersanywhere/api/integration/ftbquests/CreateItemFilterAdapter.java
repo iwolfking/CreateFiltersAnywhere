@@ -1,12 +1,12 @@
 package xyz.iwolfking.createfiltersanywhere.api.integration.ftbquests;
 
+import dev.ftb.mods.ftbfiltersystem.registry.item.SmartFilterItem;
 import dev.ftb.mods.ftbquests.api.ItemFilterAdapter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import xyz.iwolfking.createfiltersanywhere.api.core.CFAFilterSelector;
-import xyz.iwolfking.createfiltersanywhere.api.lib.FilterType;
 
 public class CreateItemFilterAdapter implements ItemFilterAdapter {
 
@@ -17,7 +17,7 @@ public class CreateItemFilterAdapter implements ItemFilterAdapter {
 
     @Override
     public boolean isFilterStack(ItemStack stack) {
-        return !stack.isEmpty() && CFAFilterSelector.isSupportedFilterStack(stack);
+        return !stack.isEmpty() && CFAFilterSelector.isSupportedFilterStack(stack) && !(stack.getItem() instanceof SmartFilterItem);
     }
 
     @Override
